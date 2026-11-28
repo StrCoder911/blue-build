@@ -4566,7 +4566,42 @@ varying vec3 vNormalT;`),e.fragmentShader=e.fragmentShader.replace(`#include <co
         ${Wm}
         ${qm}
         ${Ym}
-        ${ch}`).replace(`#include <color_fragment>`,`#include <color_fragment>
+        ${ch}
+        // ripples run along the shore: stripes across the downhill direction of the baked height, a bit wavy
+        float sandRipple(vec3 p, vec3 dir) {
+          float w = vnoise3(p * 0.06, 18u);
+          vec3 across = cross(dir, vec3(0.31, 0.8, 0.52));
+          across *= inversesqrt(max(dot(across, across), 1e-8));
+          return 0.5 + 0.5 * sin(dot(p, across) * 1.7 + w * 9.0);
+        }
+        // relief for the lighting: rock lumps and cracks, sand ripples, a little in the grass (islands step 2)
+        float reliefAt(vec3 p, vec3 dir, float h, float slope) {
+          if (h <= -0.01) return 0.0;
+          float rocky = smoothstep(0.06, 0.16, slope) + smoothstep(0.62, 0.74, h);
+          float lumps = vnoise3(p * 0.45, 21u) * 0.7 + vnoise3(p * 1.3, 22u) * 0.3;
+          float sandy = smoothstep(0.035, 0.012, h);
+          return min(1.0, rocky) * lumps * 1.6 + sandy * sandRipple(p, dir) * 0.25 + (1.0 - sandy) * vnoise3(p * 1.1, 23u) * 0.12;
+        }`).replace(`#include <normal_fragment_maps>`,`#include <normal_fragment_maps>
+        {
+          // bump the shading normal by the relief, fading with distance (screen-space derivatives)
+          vec3 dirB = normalize(vWorldPosT);
+          float hB = bakedHeight(dirB);
+          float slopeB = 1.0 - dot(normalize(vNormalT), dirB);
+          float fadeB = smoothstep(700.0, 120.0, length(cameraPosition - vWorldPosT));
+          float b = reliefAt(vWorldPosT, dirB, hB, slopeB) * fadeB;
+          vec3 pos = -vViewPosition;
+          vec3 sx = dFdx(pos), sy = dFdy(pos);
+          vec3 r1 = cross(sy, normal), r2 = cross(normal, sx);
+          float det = dot(sx, r1);
+          // scale the relief to the pixel's footprint; skip where the derivatives are degenerate (never a zero or invalid normal)
+          if (abs(det) > 1e-10) {
+            vec3 grad = sign(det) * (dFdx(b) * r1 + dFdy(b) * r2) / abs(det);
+            vec3 nb = normal - grad * 0.9;
+            float l = dot(nb, nb);
+            if (l > 1e-8 && l < 1e8) normal = nb * inversesqrt(l);
+          }
+        }
+      `).replace(`#include <color_fragment>`,`#include <color_fragment>
         {
           vec3 dirT = normalize(vWorldPosT);
           float hT = bakedHeight(dirT);
@@ -4579,21 +4614,40 @@ varying vec3 vNormalT;`),e.fragmentShader=e.fragmentShader.replace(`#include <co
             float slopeT = 1.0 - dot(normalize(vNormalT), dirT);
             vec3 meadow = mix(vec3(0.19, 0.36, 0.11), vec3(0.33, 0.43, 0.16), smoothstep(0.3, 0.8, macro));
             meadow = mix(meadow, vec3(0.13, 0.25, 0.09), smoothstep(0.62, 0.85, meso) * 0.7);
+            meadow = mix(meadow, vec3(0.10, 0.27, 0.07), smoothstep(0.55, 0.8, macro) * smoothstep(0.35, 0.65, meso) * 0.6); // lush patches
             vec3 ground = mix(meadow, vec3(0.38, 0.31, 0.21), smoothstep(0.72, 0.9, meso * 0.7 + macro * 0.3) * 0.8);
-            ground = mix(ground, vec3(0.36, 0.36, 0.24), smoothstep(0.38, 0.6, hT + (macro - 0.5) * 0.12));
+            ground = mix(ground, mix(vec3(0.40, 0.39, 0.20), vec3(0.47, 0.42, 0.24), meso), smoothstep(0.45, 0.68, hT + (macro - 0.5) * 0.12)); // olive-golden highland grass
             float strata = 0.93 + 0.07 * sin(hT * 420.0 + meso * 9.0 + micro * 2.0);
             vec3 rock = vec3(0.44, 0.41, 0.37) * strata * (0.82 + 0.3 * micro);
             float rocky = max(smoothstep(0.06, 0.16, slopeT + (meso - 0.5) * 0.05), smoothstep(0.62, 0.74, hT + (meso - 0.5) * 0.08));
             ground = mix(ground, rock, rocky);
+            // rock: cracks and darker crevices (owner 2026-11-28, islands step 2)
+            float crack = smoothstep(0.08, 0.0, abs(vnoise3(vWorldPosT * 0.9, 14u) - 0.5));
+            ground = mix(ground, ground * 0.55, crack * rocky * 0.8);
             float snow = smoothstep(0.78, 0.86, hT + (meso - 0.5) * 0.06) * smoothstep(0.2, 0.08, slopeT);
             ground = mix(ground, vec3(0.9, 0.92, 0.96), snow);
             ground *= 0.86 + 0.28 * micro;
-            diffuseColor.rgb = mix(diffuseColor.rgb, ground, smoothstep(0.0, 0.03, hT));
+            // fine grain up close, fading out with distance so it doesn't flicker when zoomed out
+            float camD = length(cameraPosition - vWorldPosT);
+            float fine = vnoise3(vWorldPosT * 3.1, 15u);
+            ground *= 1.0 + (fine - 0.5) * 0.22 * smoothstep(260.0, 60.0, camD);
+            // patchy edge between beach and grass: sparse beach grass and sandy gaps, not a smooth fade
+            float edgeN = vnoise3(vWorldPosT * 0.21, 16u) * 0.7 + micro * 0.3;
+            float grassy = smoothstep(0.018, 0.045, hT + (edgeN - 0.5) * 0.03);
+            diffuseColor.rgb = mix(diffuseColor.rgb, ground, grassy);
           }
           // per-pixel beach: sand near the waterline (finer than the mesh), sand under the shallows
           float nS = vnoise3(vWorldPosT * 0.12, 5u);
           float sand = smoothstep(0.03 + 0.012 * nS, 0.012, hT);
-          diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.8, 0.74, 0.55), sand);
+          // sand (islands step 2): colour drifts, ripples along the shore, damper and darker towards the water
+          float sMacro = vnoise3(vWorldPosT * 0.035, 17u);
+          vec3 sandCol = mix(vec3(0.78, 0.72, 0.54), vec3(0.86, 0.80, 0.62), sMacro);
+          sandCol = mix(sandCol, vec3(0.70, 0.64, 0.50), smoothstep(0.55, 0.85, nS) * 0.5);
+          float ripple = sandRipple(vWorldPosT, dirT);
+          sandCol *= 0.94 + 0.08 * ripple;
+          float damp = smoothstep(0.012, 0.002, hT);
+          sandCol = mix(sandCol, sandCol * vec3(0.78, 0.76, 0.74), damp);
+          diffuseColor.rgb = mix(diffuseColor.rgb, sandCol, sand);
           // wet sand just above the waterline, following the ocean's swash rhythm
           float nT = vnoise3(vWorldPosT * 0.05 + vec3(0.0, uTime * 0.04, 0.0), 7u);
           // a thin dark strip at the water's edge; the beach above it stays dry (beaches widened 2026-11-28)
