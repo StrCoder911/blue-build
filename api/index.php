@@ -47,7 +47,11 @@ function db(): PDO {
   }
   return $pdo;
 }
-function ip(): string { return $_SERVER['REMOTE_ADDR'] ?? ''; }
+function ip(): string {
+  global $cfg; // the local check (scripts/directory-check.mjs) may pose as another address; never set on the real host
+  if (!empty($cfg['test_ip_header']) && isset($_SERVER['HTTP_X_TEST_IP'])) return (string)$_SERVER['HTTP_X_TEST_IP'];
+  return $_SERVER['REMOTE_ADDR'] ?? '';
+}
 /** at most $n calls per $secs for this key */
 function limit(string $key, int $n, int $secs): void {
   $now = time();
@@ -154,16 +158,20 @@ try {
     limit('hb|' . ip(), 30, 600);
     $s = auth($b);
     $port = port($b['port'] ?? $s['port']);
-    if ($s['ip'] !== ip()) { // the host's address changed: move the name with it
-      if (addrType($s['ip']) !== addrType(ip())) delRecord($s['name'], addrType($s['ip']));
-      setRecord($s['name'], addrType(ip()), ip());
+    $ip = ip();
+    // Fix 2026-12-03: a host that sends this over IPv6 but is only reachable on IPv4 (or the other way round) keeps
+    // its name where players can reach it. official01 was moved to an IPv6 address nobody could connect to.
+    if ($s['ip'] !== $ip && addrType($s['ip']) !== addrType($ip) && !reachable($ip, $port) && reachable($s['ip'], $port)) $ip = $s['ip'];
+    if ($s['ip'] !== $ip) { // the host's address changed: move the name with it
+      if (addrType($s['ip']) !== addrType($ip)) delRecord($s['name'], addrType($s['ip']));
+      setRecord($s['name'], addrType($ip), $ip);
     }
-    $check = $now - (int)$s['checked_at'] > 600 || $s['ip'] !== ip() || $port !== (int)$s['port'] || !empty($b['check']);
-    $reach = $check ? reachable(ip(), $port) : (int)$s['reachable'];
+    $check = $now - (int)$s['checked_at'] > 600 || $s['ip'] !== $ip || $port !== (int)$s['port'] || !empty($b['check']);
+    $reach = $check ? reachable($ip, $port) : (int)$s['reachable'];
     db()->prepare('UPDATE servers SET ip=?, port=?, title=?, players=?, games=?, version=?, last_seen=?, reachable=?, checked_at=? WHERE id=?')
-      ->execute([ip(), $port, title($b['title'] ?? $s['title']), max(0, min(99, (int)($b['players'] ?? 0))), max(0, min(99, (int)($b['games'] ?? 0))),
+      ->execute([$ip, $port, title($b['title'] ?? $s['title']), max(0, min(99, (int)($b['players'] ?? 0))), max(0, min(99, (int)($b['games'] ?? 0))),
         substr(preg_replace('/[^0-9a-z.\-]/i', '', (string)($b['version'] ?? '')), 0, 20), $now, $reach, $check ? $now : (int)$s['checked_at'], $s['id']]);
-    out(200, ['ok' => true, 'name' => $s['name'], 'fqdn' => $s['name'] . '.' . $cfg['domain'], 'ip' => ip(), 'reachable' => (bool)$reach]);
+    out(200, ['ok' => true, 'name' => $s['name'], 'fqdn' => $s['name'] . '.' . $cfg['domain'], 'ip' => $ip, 'reachable' => (bool)$reach]);
   }
 
   if ($a === 'acme') {
