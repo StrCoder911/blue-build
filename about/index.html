@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- owner 2026-12-06: the owner's name is on this page, so search engines must not index it -->
+<meta name="robots" content="noindex, nofollow">
+<title>About, privacy and credits · Atoll Rising</title>
+<link rel="icon" href="/favicon.svg">
+<!-- About / privacy / AI / credits page (owner 2026-12-06). Source: public/about/ in the Blue repo; it ships with the game build.
+     The contact address is put together by the script at the bottom, so it is not in the page source as an address. -->
+<style>
+@font-face { font-family: 'Orbitron'; font-weight: 600; src: url(fonts/orbitron-latin-600-normal.woff2) format('woff2'); font-display: swap; }
+@font-face { font-family: 'Orbitron'; font-weight: 900; src: url(fonts/orbitron-latin-900-normal.woff2) format('woff2'); font-display: swap; }
+@font-face { font-family: 'Exo 2'; font-weight: 400; src: url(fonts/exo-2-latin-400-normal.woff2) format('woff2'); font-display: swap; }
+@font-face { font-family: 'Exo 2'; font-weight: 600; src: url(fonts/exo-2-latin-600-normal.woff2) format('woff2'); font-display: swap; }
+:root {
+  --bg: #020a10; --panel: rgba(4, 18, 24, 0.92); --line: #1e4a52; --accent: #3ff0d8; --accent-soft: rgba(63, 240, 216, 0.16);
+  --text: #e2f4f6; --dim: #8fb5ba;
+  --display: 'Orbitron', 'Segoe UI', system-ui, sans-serif; --body: 'Exo 2', 'Segoe UI', system-ui, sans-serif;
+  --notch: polygon(0 0, 100% 0, 100% calc(100% - 16px), calc(100% - 16px) 100%, 0 100%);
+}
+* { box-sizing: border-box; }
+body { margin: 0; min-height: 100vh; font-family: var(--body); color: var(--text); line-height: 1.55;
+  background: radial-gradient(ellipse at 70% -10%, #0b2a33 0%, transparent 55%), var(--bg); }
+a { color: var(--accent); }
+a:hover { color: #9ffbee; }
+.wrap { max-width: 900px; margin: 0 auto; padding: 36px 24px 64px; }
+header { border-bottom: 1px solid var(--line); padding-bottom: 20px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px; }
+.kick { font: 600 12px var(--display); letter-spacing: 0.32em; color: var(--accent); }
+h1 { margin: 8px 0 6px; font: 900 34px var(--display); letter-spacing: 0.08em; }
+header p { margin: 0; color: var(--dim); }
+.btn { display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; border: 1px solid var(--accent); background: var(--accent-soft);
+  color: var(--text); text-decoration: none; font: 900 12px var(--display); letter-spacing: 0.16em; }
+nav.toc { display: flex; flex-wrap: wrap; gap: 8px 18px; margin: 18px 0 0; font: 600 12px var(--display); letter-spacing: 0.12em; }
+nav.toc a { text-decoration: none; }
+section { margin-top: 28px; background: var(--panel); border: 1px solid var(--line); clip-path: var(--notch); padding: 22px 24px; }
+h2 { margin: 0 0 12px; font: 900 19px var(--display); letter-spacing: 0.08em; }
+h3 { margin: 18px 0 6px; font: 600 14px var(--display); letter-spacing: 0.08em; color: var(--accent); }
+p, li { font-size: 15.5px; }
+ul { padding-left: 20px; }
+li { margin: 4px 0; }
+.dim { color: var(--dim); font-size: 14px; }
+.mail { font-weight: 600; }
+footer { margin-top: 36px; color: var(--dim); font-size: 13px; }
+@media (max-width: 600px) { h1 { font-size: 26px; } section { padding: 16px; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <span class="kick">ATOLL RISING</span>
+      <h1>ABOUT · PRIVACY · CREDITS</h1>
+      <p>Who makes the game, what it does with your data, how AI was used, and whose work it builds on.</p>
+    </div>
+    <a class="btn" href="/">PLAY</a>
+  </header>
+  <nav class="toc"><a href="#about">ABOUT</a><a href="#privacy">PRIVACY</a><a href="#ai">MADE WITH AI</a><a href="#rules">RULES</a><a href="#terms">TERMS OF USE</a><a href="#credits">CREDITS</a><a href="#servers">SERVER DOWNLOAD</a></nav>
+
+  <section id="about">
+    <h2>ABOUT</h2>
+    <p>Atoll Rising is a free real-time strategy game on a small ocean planet that you play in your browser, alone against the computer or with up to four sides in multiplayer. It is a hobby project made in Denmark. There are no ads, no purchases and no accounts.</p>
+    <h3>CONTACT AND RESPONSIBLE PERSON</h3>
+    <p>Jonny Johan Just, Denmark<br>E-mail: <span class="mail" data-mail></span><noscript>info (at) atollrising (dot) eu</noscript></p>
+    <p class="dim">This address is for everything: questions, privacy requests, reports of offensive content, and contact from authorities. Write in English or Danish.</p>
+  </section>
+
+  <section id="privacy">
+    <h2>PRIVACY</h2>
+    <p>The short version: the game collects as little as it can. There is no analytics, no advertising, no tracking and no third-party content; fonts, sounds and videos come from this site itself. We don't sell or share data with anyone.</p>
+
+    <h3>IN YOUR BROWSER</h3>
+    <p>The game remembers your settings (sound, graphics, controls) and the player name you last used, in your browser's own storage. This stays on your device; we never receive it. You can delete it by clearing the site's data in your browser.</p>
+
+    <h3>WHEN YOU VISIT THE SITE</h3>
+    <p>The site is hosted by Hostinger, which acts as our data processor. Like any web server, it records requests (internet address, time, page and browser type) to keep the site running and safe, and keeps those records for a limited time under Hostinger's own rules.</p>
+
+    <h3>WHEN YOU PLAY MULTIPLAYER</h3>
+    <ul>
+      <li><b>Your player name</b> is shown to the other players in the games you join. Please don't use your real name.</li>
+      <li><b>A session cookie</b> (<code>blue_sid</code>) is set by the game server you play on. It only lets you rejoin your game if your connection drops, and expires after a day. It is strictly necessary for that, so no consent banner is needed.</li>
+      <li><b>Your internet address</b> is used by the game server to connect you and to stop abuse (for example, too many new games from one address). It is kept in memory only while needed. The official servers' logs don't contain internet addresses: they name a connection by a short code that changes every day and can't be traced back.</li>
+      <li><b>Community servers</b> are run by other people on their own computers. Whoever runs a server can see everything in the games on it, and is responsible for their own server. The game's server list shows which servers are official.</li>
+    </ul>
+
+    <h3>IF YOU RUN A SERVER</h3>
+    <p>To list your server and give it an address under atollrising.eu, the server list stores your server's internet address, its chosen name and title, its version and its number of players and games. The name and address are published in the public DNS, so players can connect. Everything is deleted 30 days after your server was last online. To limit abuse, the server list also keeps the internet addresses that contact it for at most 24 hours.</p>
+
+    <h3>IF YOU E-MAIL US</h3>
+    <p>We keep your e-mail as long as needed to answer it and handle your case.</p>
+
+    <h3>WHY, AND YOUR RIGHTS</h3>
+    <p>We process this data because it is needed to run the game and keep it safe (legitimate interest, GDPR article 6(1)(f)). You have the right to see the data we hold about you, to have it corrected or deleted, to object, and to complain to the Danish Data Protection Agency, <a href="https://www.datatilsynet.dk" rel="noopener">Datatilsynet</a>. Write to the address above to use your rights.</p>
+  </section>
+
+  <section id="ai">
+    <h2>MADE WITH AI</h2>
+    <p>Atoll Rising is made by one person working together with an AI assistant, Claude by Anthropic. The game's design, decisions, play-testing and approval are human; much of the making is not:</p>
+    <ul>
+      <li><b>Code:</b> the game, the servers and this website were written with Claude.</li>
+      <li><b>3D models:</b> made by Claude through scripts for the 3D program Blender.</li>
+      <li><b>Synthesized sounds:</b> engines, ocean, wind and interface sounds are generated in code written with Claude.</li>
+      <li><b>Text:</b> texts in the game and on this site were written with Claude.</li>
+      <li><b>Trailer voice:</b> the voice-over in Promo 01 version 2 is a generated voice (Kokoro).</li>
+    </ul>
+    <p>Human-made: the music and the recorded sound effects (see the credits). The computer opponents in the game are ordinary rule-based programs, not AI you talk to.</p>
+  </section>
+
+  <section id="rules">
+    <h2>RULES</h2>
+    <ul>
+      <li>Player names, game names and server titles must not be offensive, hateful or pretend to be someone else. The game filters some words; we may remove games and block servers that break this rule.</li>
+      <li>No cheating of any kind. That includes browser add-ons, scripts, bots, macros or changed versions of the game that alter what you see or do or give you an advantage in multiplayer.</li>
+      <li>Don't exploit bugs or weaknesses in the game or the servers. Found one? Tell us at the address above instead.</li>
+      <li>Don't attack or overload the servers.</li>
+      <li>We may end games, remove players and block servers that break these rules.</li>
+      <li>See something illegal or offensive? Write to the address above with where you saw it; we look at every report.</li>
+    </ul>
+  </section>
+
+  <section id="terms">
+    <h2>TERMS OF USE</h2>
+    <p>Atoll Rising (the game, the server program, the 3D models, the texts and this website) is © 2026 Jonny Johan Just. All rights reserved.</p>
+    <h3>YOU MAY</h3>
+    <ul>
+      <li>play the game for free, here at atollrising.eu;</li>
+      <li>download the official server program and run it to host free games for others;</li>
+      <li>share links, screenshots, videos and streams of your games.</li>
+    </ul>
+    <h3>YOU MAY NOT</h3>
+    <ul>
+      <li>copy, re-host or pass on the game or the server program (link to the official pages instead);</li>
+      <li>clone the game, change it, or take it apart to make your own version;</li>
+      <li>cheat, use add-ons, scripts or bots that change the game or give an advantage, or exploit bugs (see the rules);</li>
+      <li>sell, rent or charge for servers, hosting, games or access to them, or show ads on them;</li>
+      <li>use any part of Atoll Rising commercially without written permission.</li>
+    </ul>
+    <p class="dim">The open-source parts, the music and the recorded sound effects belong to their makers and keep their own licences (see the credits); these terms don't limit what those licences allow. To ask for permission, write to the address above.</p>
+  </section>
+
+  <section id="credits">
+    <h2>CREDITS</h2>
+    <h3>MUSIC</h3>
+    <p><i>Also sprach Zarathustra</i>, Op. 30, opening, by Richard Strauss. Recording conducted by Philip Milman (PM Music), licensed <a href="https://creativecommons.org/licenses/by/3.0/" rel="noopener">CC BY 3.0</a>; re-encoded and loudness-normalised.</p>
+    <h3>SOUND EFFECTS</h3>
+    <p>Recorded explosions, gunshots, impacts and wooshes from the <a href="https://github.com/sparklinlabs/superpowers-asset-packs" rel="noopener">Superpowers asset packs</a> by Pixel-boy / Sparklin Labs, CC0 1.0 (public domain).</p>
+    <h3>FONTS</h3>
+    <p>Orbitron and Exo 2, both under the SIL Open Font License 1.1.</p>
+    <h3>SOFTWARE</h3>
+    <p>Built with <a href="https://threejs.org" rel="noopener">three.js</a> (MIT), fflate (MIT), and for the servers ws, acme-client and their dependencies (MIT and similar licences). The downloadable server program is built with <a href="https://bun.sh" rel="noopener">Bun</a> (MIT; it includes WebKit's JavaScriptCore, LGPL 2). 3D models were made with Blender. The full licence texts are in <a href="licenses.txt">licenses.txt</a>.</p>
+  </section>
+
+  <section id="servers">
+    <h2>SERVER DOWNLOAD</h2>
+    <p>The downloadable server is free of charge for running your own free games (see the terms of use). It is provided as it is, without warranty of any kind; you run it on your own computer at your own risk. It updates itself with versions signed by us.</p>
+  </section>
+
+  <footer>Last updated 6 December 2026.</footer>
+</div>
+<script>
+  // put the address together here, so it isn't written out in the page source (owner 2026-12-06: less scraping)
+  for (const el of document.querySelectorAll('[data-mail]')) {
+    const a = document.createElement('a'), m = ['info', 'atollrising.eu'].join('@');
+    a.href = 'mailto:' + m; a.textContent = m; el.append(a);
+  }
+</script>
+</body>
+</html>
