@@ -14,7 +14,8 @@ CREATE TABLE IF NOT EXISTS servers (
   checked_at INT NOT NULL DEFAULT 0,
   last_seen INT NOT NULL,
   created INT NOT NULL,
-  blocked TINYINT NOT NULL DEFAULT 0
+  blocked TINYINT NOT NULL DEFAULT 0,
+  state VARCHAR(40) NOT NULL DEFAULT ''     -- '' | 'restarting' | 'maintenance:VERSION' (2026-12-06)
 );
 CREATE TABLE IF NOT EXISTS hits (
   k VARCHAR(80) NOT NULL,

@@ -6,7 +6,7 @@
  *
  *   GET  ?a=list                        public list (CORS *)
  *   POST ?a=register   {want, official_key?, port, title}       → {id, name, fqdn, secret}
- *   POST ?a=heartbeat  {id, secret, port, title, players, games, version} → {ok, name, fqdn, ip, reachable}
+ *   POST ?a=heartbeat  {id, secret, port, title, players, games, version, state?} → {ok, name, fqdn, ip, reachable}
  *   POST ?a=acme       {id, secret, op: set|clear, value?}       → {ok}
  *   POST ?a=block      {admin_key, name, blocked}                → {ok}
  *   POST ?a=setup      {admin_key}                               → {ok}   (creates the tables)
@@ -39,10 +39,12 @@ function db(): PDO {
   if (!$pdo) {
     $pdo = new PDO($cfg['db_dsn'], $cfg['db_user'], $cfg['db_pass'], [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
     if (str_starts_with($cfg['db_dsn'], 'sqlite:')) { // local tests only (scripts/directory-check.mjs)
-      $pdo->exec('CREATE TABLE IF NOT EXISTS servers (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT UNIQUE NOT NULL, secret_hash TEXT NOT NULL, ip TEXT NOT NULL, port INT NOT NULL DEFAULT 25564, title TEXT NOT NULL DEFAULT \'\', official INT NOT NULL DEFAULT 0, players INT NOT NULL DEFAULT 0, games INT NOT NULL DEFAULT 0, version TEXT NOT NULL DEFAULT \'\', reachable INT NOT NULL DEFAULT 0, checked_at INT NOT NULL DEFAULT 0, last_seen INT NOT NULL, created INT NOT NULL, blocked INT NOT NULL DEFAULT 0)');
+      $pdo->exec('CREATE TABLE IF NOT EXISTS servers (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT UNIQUE NOT NULL, secret_hash TEXT NOT NULL, ip TEXT NOT NULL, port INT NOT NULL DEFAULT 25564, title TEXT NOT NULL DEFAULT \'\', official INT NOT NULL DEFAULT 0, players INT NOT NULL DEFAULT 0, games INT NOT NULL DEFAULT 0, version TEXT NOT NULL DEFAULT \'\', reachable INT NOT NULL DEFAULT 0, checked_at INT NOT NULL DEFAULT 0, last_seen INT NOT NULL, created INT NOT NULL, blocked INT NOT NULL DEFAULT 0, state TEXT NOT NULL DEFAULT \'\')');
       $pdo->exec('CREATE TABLE IF NOT EXISTS hits (k TEXT NOT NULL, t INT NOT NULL)');
     } elseif (!$pdo->query("SHOW TABLES LIKE 'servers'")->fetchColumn()) { // first use: create the tables
       foreach (explode(';', (string)file_get_contents(__DIR__ . '/schema.sql')) as $sql) { $sql = trim(preg_replace('/^--.*$/m', '', $sql) ?? ''); if ($sql !== '') $pdo->exec($sql); }
+    } elseif (!$pdo->query("SHOW COLUMNS FROM servers LIKE 'state'")->fetchColumn()) { // added 2026-12-06 (maintenance)
+      $pdo->exec("ALTER TABLE servers ADD COLUMN state VARCHAR(40) NOT NULL DEFAULT ''");
     }
   }
   return $pdo;
@@ -117,10 +119,11 @@ try {
     // free names nobody has used for a month (and their DNS records)
     $old = db()->prepare('SELECT name, ip FROM servers WHERE last_seen < ? LIMIT 5'); $old->execute([$now - FORGET_SECS]);
     foreach ($old->fetchAll(PDO::FETCH_ASSOC) as $o) { delRecord($o['name'], addrType($o['ip'])); db()->prepare('DELETE FROM servers WHERE name = ?')->execute([$o['name']]); }
-    $q = db()->prepare('SELECT name, port, title, official, players, games, version, reachable FROM servers WHERE last_seen > ? AND blocked = 0 ORDER BY official DESC, players DESC, name');
+    $q = db()->prepare('SELECT name, port, title, official, players, games, version, reachable, state, last_seen FROM servers WHERE last_seen > ? AND blocked = 0 ORDER BY official DESC, players DESC, name');
     $q->execute([$now - ONLINE_SECS]);
     $list = array_map(fn($s) => ['name' => $s['name'], 'host' => $s['name'] . '.' . $cfg['domain'], 'port' => (int)$s['port'], 'title' => $s['title'],
-      'official' => (bool)$s['official'], 'players' => (int)$s['players'], 'games' => (int)$s['games'], 'version' => $s['version'], 'reachable' => (bool)$s['reachable']],
+      'official' => (bool)$s['official'], 'players' => (int)$s['players'], 'games' => (int)$s['games'], 'version' => $s['version'], 'reachable' => (bool)$s['reachable'],
+      'state' => $s['state'], 'seen' => max(0, $now - (int)$s['last_seen'])],
       $q->fetchAll(PDO::FETCH_ASSOC));
     out(200, ['v' => VERSION, 'servers' => $list]);
   }
@@ -168,9 +171,11 @@ try {
     }
     $check = $now - (int)$s['checked_at'] > 600 || $s['ip'] !== $ip || $port !== (int)$s['port'] || !empty($b['check']);
     $reach = $check ? reachable($ip, $port) : (int)$s['reachable'];
-    db()->prepare('UPDATE servers SET ip=?, port=?, title=?, players=?, games=?, version=?, last_seen=?, reachable=?, checked_at=? WHERE id=?')
+    // state (2026-12-06): '' | 'restarting' | 'maintenance:VERSION'; servers before 0.5.33 send none
+    $state = preg_match('/^(restarting|maintenance:[0-9.]{1,20})$/', (string)($b['state'] ?? '')) ? (string)$b['state'] : '';
+    db()->prepare('UPDATE servers SET ip=?, port=?, title=?, players=?, games=?, version=?, last_seen=?, reachable=?, checked_at=?, state=? WHERE id=?')
       ->execute([$ip, $port, title($b['title'] ?? $s['title']), max(0, min(99, (int)($b['players'] ?? 0))), max(0, min(99, (int)($b['games'] ?? 0))),
-        substr(preg_replace('/[^0-9a-z.\-]/i', '', (string)($b['version'] ?? '')), 0, 20), $now, $reach, $check ? $now : (int)$s['checked_at'], $s['id']]);
+        substr(preg_replace('/[^0-9a-z.\-]/i', '', (string)($b['version'] ?? '')), 0, 20), $now, $reach, $check ? $now : (int)$s['checked_at'], $state, $s['id']]);
     out(200, ['ok' => true, 'name' => $s['name'], 'fqdn' => $s['name'] . '.' . $cfg['domain'], 'ip' => $ip, 'reachable' => (bool)$reach]);
   }
 
