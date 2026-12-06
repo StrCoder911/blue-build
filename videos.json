@@ -1,0 +1,21 @@
+{
+  "videos": [
+    {
+      "id": "promo-01",
+      "title": "Promo 01",
+      "description": "Landing, building a base, battles on land, at sea and in the air, and a nuclear strike, cut to the opening of Also sprach Zarathustra.",
+      "versions": [
+        {
+          "version": 1,
+          "date": "2026-12-06",
+          "file": "files/promo-01-v1.mp4",
+          "poster": "files/promo-01-v1.jpg",
+          "length": "0:51",
+          "gameVersion": "0.5.25",
+          "notes": "First cut, 1080p.",
+          "credits": "Music: Also sprach Zarathustra (Richard Strauss), performed by Philip Milman (PM Music), licensed CC BY 3.0."
+        }
+      ]
+    }
+  ]
+}

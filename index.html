@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Videos · Atoll Rising</title>
+<meta name="description" content="Trailers and gameplay videos of Atoll Rising, a real-time strategy game on a small ocean planet that you play in your browser.">
+<link rel="icon" href="/favicon.svg">
+<!-- Videos page (owner 2026-12-06). Source: site/videos/ in the Blue repo; published through blue-build branch `videos`.
+     To add a video or a new version: put the .mp4 (under 100 MB) and a poster .jpg in files/ and add an entry to videos.json. -->
+<style>
+@font-face { font-family: 'Orbitron'; font-weight: 600; src: url(fonts/orbitron-latin-600-normal.woff2) format('woff2'); font-display: swap; }
+@font-face { font-family: 'Orbitron'; font-weight: 900; src: url(fonts/orbitron-latin-900-normal.woff2) format('woff2'); font-display: swap; }
+@font-face { font-family: 'Exo 2'; font-weight: 400; src: url(fonts/exo-2-latin-400-normal.woff2) format('woff2'); font-display: swap; }
+@font-face { font-family: 'Exo 2'; font-weight: 600; src: url(fonts/exo-2-latin-600-normal.woff2) format('woff2'); font-display: swap; }
+:root {
+  --bg: #020a10; --panel: rgba(4, 18, 24, 0.92); --line: #1e4a52; --accent: #3ff0d8; --accent-soft: rgba(63, 240, 216, 0.16);
+  --text: #e2f4f6; --dim: #8fb5ba;
+  --display: 'Orbitron', 'Segoe UI', system-ui, sans-serif; --body: 'Exo 2', 'Segoe UI', system-ui, sans-serif;
+  --notch: polygon(0 0, 100% 0, 100% calc(100% - 16px), calc(100% - 16px) 100%, 0 100%);
+}
+* { box-sizing: border-box; }
+body { margin: 0; min-height: 100vh; font-family: var(--body); color: var(--text);
+  background: radial-gradient(ellipse at 70% -10%, #0b2a33 0%, transparent 55%), var(--bg); }
+a { color: var(--accent); }
+a:hover { color: #9ffbee; }
+.wrap { max-width: 1180px; margin: 0 auto; padding: 36px 24px 64px; }
+header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 18px; border-bottom: 1px solid var(--line); padding-bottom: 20px; }
+.kick { font: 600 12px var(--display); letter-spacing: 0.32em; color: var(--accent); }
+h1 { margin: 8px 0 6px; font: 900 40px var(--display); letter-spacing: 0.08em; }
+header p { margin: 0; color: var(--dim); max-width: 640px; }
+.btn { display: inline-flex; align-items: center; min-height: 46px; padding: 0 20px; border: 1px solid var(--accent); background: var(--accent-soft);
+  color: var(--text); text-decoration: none; font: 900 13px var(--display); letter-spacing: 0.16em; }
+.btn:hover { color: var(--text); background: rgba(63, 240, 216, 0.28); }
+.video { margin-top: 34px; background: var(--panel); border: 1px solid var(--line); clip-path: var(--notch); padding: 22px; }
+.vhead { display: flex; flex-wrap: wrap; align-items: baseline; gap: 10px 16px; margin-bottom: 14px; }
+h2 { margin: 0; font: 900 24px var(--display); letter-spacing: 0.08em; }
+.tag { font: 600 11px var(--display); letter-spacing: 0.14em; color: #041015; background: var(--accent); padding: 3px 8px; }
+.meta { color: var(--dim); font-size: 14px; }
+video { display: block; width: 100%; aspect-ratio: 16 / 9; background: #000; border: 1px solid var(--line); }
+.desc { margin: 14px 0 4px; font-size: 16px; line-height: 1.5; }
+.notes, .credits { margin: 4px 0; color: var(--dim); font-size: 14px; }
+.links { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+.links a { font-size: 14px; }
+details { margin-top: 16px; border-top: 1px solid var(--line); padding-top: 12px; }
+summary { cursor: pointer; font: 600 13px var(--display); letter-spacing: 0.12em; color: var(--dim); }
+summary:hover { color: var(--text); }
+.older { list-style: none; margin: 12px 0 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.older li { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: baseline; padding: 10px 12px; border: 1px solid var(--line); background: rgba(8, 24, 30, 0.85); }
+.older b { font: 600 13px var(--display); letter-spacing: 0.08em; }
+.empty, .error { margin-top: 34px; color: var(--dim); }
+footer { margin-top: 48px; color: var(--dim); font-size: 13px; }
+@media (max-width: 600px) { h1 { font-size: 28px; } .video { padding: 14px; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <span class="kick">ATOLL RISING</span>
+      <h1>VIDEOS</h1>
+      <p>Trailers and gameplay from Atoll Rising, a real-time strategy game on a small ocean planet that you play in your browser.</p>
+    </div>
+    <a class="btn" href="/">PLAY THE GAME</a>
+  </header>
+  <main id="list"><p class="empty">Loading the videos…</p></main>
+  <footer>Newest versions first. Older versions of a video stay available under "Earlier versions".</footer>
+</div>
+<script>
+(async () => {
+  const list = document.getElementById('list');
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const day = (d) => { const t = new Date(d + 'T12:00:00Z'); return isNaN(t) ? esc(d) : t.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }); };
+  let data;
+  try { data = await (await fetch('videos.json', { cache: 'no-cache' })).json(); }
+  catch { list.innerHTML = '<p class="error">The video list could not be loaded. Please try again later.</p>'; return; }
+  const videos = (data.videos || []).map((v) => ({ ...v, versions: [...(v.versions || [])].sort((a, b) => b.version - a.version) }))
+    .filter((v) => v.versions.length)
+    .sort((a, b) => String(b.versions[0].date).localeCompare(String(a.versions[0].date)));
+  if (!videos.length) { list.innerHTML = '<p class="empty">No videos yet.</p>'; return; }
+  list.innerHTML = videos.map((v) => {
+    const cur = v.versions[0];
+    const older = v.versions.slice(1);
+    const meta = [day(cur.date), esc(cur.length), cur.gameVersion ? 'game ' + esc(cur.gameVersion) : ''].filter(Boolean).join(' · ');
+    return `<section class="video" id="${esc(v.id)}">
+      <div class="vhead"><h2>${esc(v.title)}</h2><span class="tag">VERSION ${esc(cur.version)}</span><span class="meta">${meta}</span></div>
+      <video controls preload="metadata" playsinline poster="${esc(cur.poster)}"><source src="${esc(cur.file)}" type="video/mp4"></video>
+      <p class="desc">${esc(v.description)}</p>
+      ${cur.notes ? `<p class="notes">${esc(cur.notes)}</p>` : ''}
+      ${cur.credits ? `<p class="credits">${esc(cur.credits)}</p>` : ''}
+      <div class="links"><a href="${esc(cur.file)}" download>Download (MP4)</a><a href="#${esc(v.id)}">Link to this video</a></div>
+      ${older.length ? `<details><summary>EARLIER VERSIONS (${older.length})</summary><ul class="older">${older.map((o) =>
+        `<li><b>VERSION ${esc(o.version)}</b><span class="meta">${day(o.date)} · ${esc(o.length)}</span><span class="notes">${esc(o.notes)}</span><a href="${esc(o.file)}">Watch or download</a></li>`).join('')}</ul></details>` : ''}
+    </section>`;
+  }).join('');
+  if (location.hash) document.querySelector(location.hash)?.scrollIntoView();
+})();
+</script>
+</body>
+</html>

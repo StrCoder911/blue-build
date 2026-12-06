@@ -1,0 +1,9 @@
+<Files "README.md">
+  Require all denied
+</Files>
+<FilesMatch "\.(mp4|jpg|woff2)$">
+  Header set Cache-Control "public, max-age=604800"
+</FilesMatch>
+<Files "videos.json">
+  Header set Cache-Control "no-cache"
+</Files>
