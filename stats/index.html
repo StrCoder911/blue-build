@@ -179,7 +179,7 @@ footer { margin-top: 36px; color: var(--dim); font-size: 13px; }
       data = await r.json();
       if (!r.ok) throw new Error(data.error || r.status);
       render();
-    } catch (e) { $('tiles').innerHTML = `<div class="empty">The statistics could not be loaded (${esc(e.message)}).</div>`; }
+    } catch { $('tiles').innerHTML = '<div class="empty">The statistics aren\'t available right now. Please try again in a little while.</div>'; }
   }
   $('tabs').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) load(b.dataset.p); });
 
