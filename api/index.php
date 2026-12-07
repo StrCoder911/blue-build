@@ -10,6 +10,7 @@
  *   POST ?a=acme       {id, secret, op: set|clear, value?}       → {ok}
  *   POST ?a=block      {admin_key, name, blocked}                → {ok}
  *   POST ?a=setup      {admin_key}                               → {ok}   (creates the tables)
+ *   POST ?a=ev         {e, d}   GET ?a=stats&p=hour|day|month|year   anonymous usage counts (stats.php, owner 2026-12-07)
  *
  * The Hostinger API token lives only in config.php on the web host. A name always points at the address the
  * request came from, so nobody can point a name at someone else's machine.
@@ -109,6 +110,7 @@ function reachable(string $ip, int $port): int {
   $f = @fsockopen(str_contains($ip, ':') ? "[$ip]" : $ip, $port, $errno, $err, 3);
   if (!$f) return 0; fclose($f); return 1;
 }
+require __DIR__ . '/stats.php';
 function port(mixed $p): int { $p = (int)$p; return ($p >= 1 && $p <= 65535) ? $p : 25564; }
 
 $a = $_GET['a'] ?? '';
@@ -127,8 +129,10 @@ try {
       $q->fetchAll(PDO::FETCH_ASSOC));
     out(200, ['v' => VERSION, 'servers' => $list]);
   }
+  if ($a === 'stats') statRead((string)($_GET['p'] ?? 'day'), $now);
   if ($_SERVER['REQUEST_METHOD'] !== 'POST') out(405, ['error' => 'POST only']);
   $b = body();
+  if ($a === 'ev') statEvent($b, $now);
 
   if ($a === 'register') {
     limit('regtry|' . ip(), 20, 86400);
@@ -176,6 +180,7 @@ try {
     db()->prepare('UPDATE servers SET ip=?, port=?, title=?, players=?, games=?, version=?, last_seen=?, reachable=?, checked_at=?, state=? WHERE id=?')
       ->execute([$ip, $port, title($b['title'] ?? $s['title']), max(0, min(99, (int)($b['players'] ?? 0))), max(0, min(99, (int)($b['games'] ?? 0))),
         substr(preg_replace('/[^0-9a-z.\-]/i', '', (string)($b['version'] ?? '')), 0, 20), $now, $reach, $check ? $now : (int)$s['checked_at'], $state, $s['id']]);
+    try { statServers($now, ONLINE_SECS); } catch (Throwable $e) { error_log('atoll stats: ' . $e->getMessage()); } // never fails a heartbeat
     out(200, ['ok' => true, 'name' => $s['name'], 'fqdn' => $s['name'] . '.' . $cfg['domain'], 'ip' => $ip, 'reachable' => (bool)$reach]);
   }
 

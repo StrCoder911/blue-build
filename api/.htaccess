@@ -1,3 +1,6 @@
 <Files "schema.sql">
   Require all denied
 </Files>
+<Files "stats.php">
+  Require all denied
+</Files>
