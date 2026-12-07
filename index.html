@@ -68,6 +68,12 @@ footer { margin-top: 48px; color: var(--dim); font-size: 13px; }
 </div>
 <script>
 (async () => {
+  // anonymous counts (owner 2026-12-07; rules as in the game's src/stats.ts): this page's view and each trailer started
+  const count = (e, d) => { try {
+    const h = location.hostname, live = (h === 'atollrising.eu' || (h.endsWith('.atollrising.eu') && h !== 'test.atollrising.eu')) && !navigator.globalPrivacyControl && navigator.doNotTrack !== '1';
+    if (live) navigator.sendBeacon('https://atollrising.eu/api/?a=ev', new Blob([JSON.stringify({ e, d })], { type: 'text/plain' }));
+  } catch {} };
+  count('pv', 'videos');
   const list = document.getElementById('list');
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const day = (d) => { const t = new Date(d + 'T12:00:00Z'); return isNaN(t) ? esc(d) : t.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }); };
@@ -84,7 +90,7 @@ footer { margin-top: 48px; color: var(--dim); font-size: 13px; }
     const meta = [day(cur.date), esc(cur.length), cur.gameVersion ? 'game ' + esc(cur.gameVersion) : ''].filter(Boolean).join(' · ');
     return `<section class="video" id="${esc(v.id)}">
       <div class="vhead"><h2>${esc(v.title)}</h2><span class="tag">VERSION ${esc(cur.version)}</span><span class="meta">${meta}</span></div>
-      <video controls preload="metadata" playsinline poster="${esc(cur.poster)}"><source src="${esc(cur.file)}" type="video/mp4"></video>
+      <video controls preload="metadata" playsinline data-count="${esc(v.id)}-v${esc(cur.version)}" poster="${esc(cur.poster)}"><source src="${esc(cur.file)}" type="video/mp4"></video>
       <p class="desc">${esc(v.description)}</p>
       ${cur.notes ? `<p class="notes">${esc(cur.notes)}</p>` : ''}
       ${cur.credits ? `<p class="credits">${esc(cur.credits)}</p>` : ''}
@@ -93,6 +99,7 @@ footer { margin-top: 48px; color: var(--dim); font-size: 13px; }
         `<li><b>VERSION ${esc(o.version)}</b><span class="meta">${day(o.date)} · ${esc(o.length)}</span><span class="notes">${esc(o.notes)}</span><a href="${esc(o.file)}">Watch or download</a></li>`).join('')}</ul></details>` : ''}
     </section>`;
   }).join('');
+  for (const el of list.querySelectorAll('video[data-count]')) el.addEventListener('play', () => count('video', String(el.dataset.count).toLowerCase()), { once: true });
   if (location.hash) document.querySelector(location.hash)?.scrollIntoView();
 })();
 </script>
