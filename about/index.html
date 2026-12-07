@@ -56,7 +56,7 @@ footer { margin-top: 36px; color: var(--dim); font-size: 13px; }
     </div>
     <a class="btn" href="/">PLAY</a>
   </header>
-  <nav class="toc"><a href="#about">ABOUT</a><a href="#privacy">PRIVACY</a><a href="#faq">FAQ</a><a href="#ai">MADE WITH AI</a><a href="#rules">RULES</a><a href="#terms">TERMS OF USE</a><a href="#credits">CREDITS</a><a href="#servers">SERVER DOWNLOAD</a></nav>
+  <nav class="toc"><a href="#about">ABOUT</a><a href="#privacy">PRIVACY</a><a href="#faq">FAQ</a><a href="#ai">MADE WITH AI</a><a href="#rules">RULES</a><a href="#terms">TERMS OF USE</a><a href="#credits">CREDITS</a><a href="#servers">SERVER DOWNLOAD</a><a href="/stats/">STATISTICS</a></nav>
 
   <section id="about">
     <h2>ABOUT</h2>
@@ -83,6 +83,9 @@ footer { margin-top: 36px; color: var(--dim); font-size: 13px; }
       <li><b>Your internet address</b> is used by the game server to connect you and to stop abuse (for example, too many new games from one address). It is kept in memory only while needed. The official servers' logs don't contain internet addresses: they name a connection by a short code that changes every day and can't be traced back.</li>
       <li><b>Community servers</b> are run by other people on their own computers. Whoever runs a server can see everything in the games on it, and is responsible for their own server. The game's server list shows which servers are official.</li>
     </ul>
+
+    <h3>ANONYMOUS STATISTICS</h3>
+    <p>To see how the game is used, the game and this site count a few things anonymously: page views, single player games started and how they ended (won or lost, the opponent level and a rough game length), trailer plays, server downloads, and the name of the site a visitor came from (only the site, like reddit.com). Each count is added to a total for the hour, and per day to the country the visit came from. The country is looked up from the internet address at that moment, using <a href="https://db-ip.com" rel="noopener">IP Geolocation by DB-IP</a>; the address itself is not stored. Nothing is stored in your browser for this, and nothing ties counts to you. Multiplayer numbers come only from the public server list (how many servers, players and games are online). If your browser sends a "do not track" signal (Global Privacy Control or Do Not Track), nothing is counted. The totals are public: <a href="/stats/">statistics</a>.</p>
 
     <h3>IF YOU RUN A SERVER</h3>
     <p>To list your server and give it an address under atollrising.eu, the server list stores your server's internet address, its chosen name and title, its version and its number of players and games. The name and address are published in the public DNS, so players can connect. Everything is deleted 30 days after your server was last online. To limit abuse, the server list also keeps the internet addresses that contact it for at most 24 hours.</p>
@@ -153,6 +156,8 @@ footer { margin-top: 36px; color: var(--dim); font-size: 13px; }
     <p><i>Also sprach Zarathustra</i>, Op. 30, opening, by Richard Strauss. Recording conducted by Philip Milman (PM Music), licensed <a href="https://creativecommons.org/licenses/by/3.0/" rel="noopener">CC BY 3.0</a>; re-encoded and loudness-normalised.</p>
     <h3>SOUND EFFECTS</h3>
     <p>Recorded explosions, gunshots, impacts and wooshes from the <a href="https://github.com/sparklinlabs/superpowers-asset-packs" rel="noopener">Superpowers asset packs</a> by Pixel-boy / Sparklin Labs, CC0 1.0 (public domain).</p>
+    <h3>COUNTRY DATA</h3>
+    <p>Countries in the statistics: <a href="https://db-ip.com" rel="noopener">IP Geolocation by DB-IP</a>, IP to Country Lite, <a href="https://creativecommons.org/licenses/by/4.0/" rel="noopener">CC BY 4.0</a>.</p>
     <h3>FONTS</h3>
     <p>Orbitron and Exo 2, both under the SIL Open Font License 1.1.</p>
     <h3>SOFTWARE</h3>
@@ -172,6 +177,11 @@ footer { margin-top: 36px; color: var(--dim); font-size: 13px; }
     const a = document.createElement('a'), m = ['info', 'atollrising.eu'].join('@');
     a.href = 'mailto:' + m; a.textContent = m; el.append(a);
   }
+  // anonymous page count (owner 2026-12-07; rules as in the game's src/stats.ts)
+  try {
+    const h = location.hostname, live = (h === 'atollrising.eu' || (h.endsWith('.atollrising.eu') && h !== 'test.atollrising.eu')) && !navigator.globalPrivacyControl && navigator.doNotTrack !== '1';
+    if (live) navigator.sendBeacon('https://atollrising.eu/api/?a=ev', new Blob([JSON.stringify({ e: 'pv', d: 'about' })], { type: 'text/plain' }));
+  } catch {}
 </script>
 </body>
 </html>

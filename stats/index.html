@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Statistics · Atoll Rising</title>
+<link rel="icon" href="/favicon.svg">
+<!-- Public, anonymous usage statistics (owner 2026-12-07). Data: /api/?a=stats (directory/api/stats.php).
+     Source: public/stats/ in the Blue repo; ships with the game build. No external scripts or fonts. -->
+<style>
+@font-face { font-family: 'Orbitron'; font-weight: 600; src: url(/about/fonts/orbitron-latin-600-normal.woff2) format('woff2'); font-display: swap; }
+@font-face { font-family: 'Orbitron'; font-weight: 900; src: url(/about/fonts/orbitron-latin-900-normal.woff2) format('woff2'); font-display: swap; }
+@font-face { font-family: 'Exo 2'; font-weight: 400; src: url(/about/fonts/exo-2-latin-400-normal.woff2) format('woff2'); font-display: swap; }
+@font-face { font-family: 'Exo 2'; font-weight: 600; src: url(/about/fonts/exo-2-latin-600-normal.woff2) format('woff2'); font-display: swap; }
+:root {
+  --bg: #020a10; --panel: rgba(4, 18, 24, 0.92); --line: #1e4a52; --grid: #12313a; --accent: #3ff0d8; --accent-soft: rgba(63, 240, 216, 0.16);
+  --text: #e2f4f6; --dim: #8fb5ba;
+  --display: 'Orbitron', 'Segoe UI', system-ui, sans-serif; --body: 'Exo 2', 'Segoe UI', system-ui, sans-serif;
+  --notch: polygon(0 0, 100% 0, 100% calc(100% - 16px), calc(100% - 16px) 100%, 0 100%);
+}
+* { box-sizing: border-box; }
+body { margin: 0; min-height: 100vh; font-family: var(--body); color: var(--text); line-height: 1.5;
+  background: radial-gradient(ellipse at 70% -10%, #0b2a33 0%, transparent 55%), var(--bg); }
+a { color: var(--accent); }
+.wrap { max-width: 1100px; margin: 0 auto; padding: 32px 24px 64px; }
+header { border-bottom: 1px solid var(--line); padding-bottom: 18px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px; }
+.kick { font: 600 12px var(--display); letter-spacing: 0.32em; color: var(--accent); }
+h1 { margin: 8px 0 6px; font: 900 32px var(--display); letter-spacing: 0.08em; }
+header p { margin: 0; color: var(--dim); max-width: 640px; }
+.btn { display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; border: 1px solid var(--accent); background: var(--accent-soft);
+  color: var(--text); text-decoration: none; font: 900 12px var(--display); letter-spacing: 0.16em; }
+.tabs { display: flex; gap: 8px; margin: 20px 0 6px; flex-wrap: wrap; align-items: center; }
+.tabs button { min-height: 40px; padding: 0 16px; border: 1px solid var(--line); background: transparent; color: var(--dim); font: 600 12px var(--display); letter-spacing: 0.14em; cursor: pointer; }
+.tabs button.on { border-color: var(--accent); background: var(--accent-soft); color: var(--text); }
+.tabs .note { color: var(--dim); font-size: 13px; margin-left: 8px; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; margin-top: 18px; }
+.tile { background: var(--panel); border: 1px solid var(--line); clip-path: var(--notch); padding: 14px 18px; }
+.tile .k { font: 600 11px var(--display); letter-spacing: 0.16em; color: var(--dim); }
+.tile .v { font: 900 30px var(--display); margin-top: 4px; }
+section { margin-top: 26px; }
+h2 { margin: 0 0 10px; font: 900 17px var(--display); letter-spacing: 0.1em; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: 14px; }
+.card { background: var(--panel); border: 1px solid var(--line); clip-path: var(--notch); padding: 14px 16px 12px; position: relative; }
+.card h3 { margin: 0 0 8px; font: 600 12px var(--display); letter-spacing: 0.14em; color: var(--dim); }
+.card h3 b { color: var(--text); font-weight: 600; }
+svg.chart { width: 100%; height: 150px; display: block; overflow: visible; }
+svg.chart .grid line { stroke: var(--grid); stroke-width: 1; }
+svg.chart text { fill: var(--dim); font: 11px var(--body); }
+svg.chart rect.bar { fill: var(--accent); }
+svg.chart rect.hit { fill: transparent; }
+svg.chart rect.hit:hover + rect.bar, svg.chart g.col:hover rect.bar { fill: #9ffbee; }
+.tip { position: fixed; pointer-events: none; background: #04161d; border: 1px solid var(--accent); padding: 6px 10px; font-size: 13px; display: none; z-index: 5; white-space: nowrap; }
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+td, th { padding: 4px 6px; border-bottom: 1px solid var(--grid); text-align: left; }
+th { font: 600 11px var(--display); letter-spacing: 0.12em; color: var(--dim); }
+td.n { text-align: right; font-variant-numeric: tabular-nums; }
+td .barin { display: inline-block; height: 6px; background: var(--accent); border-radius: 0 3px 3px 0; vertical-align: middle; margin-left: 8px; }
+.empty { color: var(--dim); font-size: 14px; padding: 8px 0; }
+footer { margin-top: 36px; color: var(--dim); font-size: 13px; }
+@media (max-width: 600px) { .grid { grid-template-columns: 1fr; } h1 { font-size: 24px; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <span class="kick">ATOLL RISING</span>
+      <h1>STATISTICS</h1>
+      <p>Anonymous counts only: no addresses, cookies or player data are stored. <a href="/about/#privacy">How this works</a>.</p>
+    </div>
+    <a class="btn" href="/">PLAY</a>
+  </header>
+
+  <div class="tabs" id="tabs">
+    <button data-p="hour">HOURS</button><button data-p="day" class="on">DAYS</button><button data-p="month">MONTHS</button><button data-p="year">YEARS</button>
+    <span class="note" id="note"></span>
+  </div>
+
+  <div class="tiles" id="tiles"></div>
+
+  <section><h2>SINGLE PLAYER</h2><div class="grid" id="sp"></div></section>
+  <section><h2>MULTIPLAYER</h2><div class="grid" id="mp"></div></section>
+  <section><h2>WEBSITE</h2><div class="grid" id="web"></div></section>
+  <section><h2>COUNTRIES</h2><div class="grid" id="geo"></div></section>
+
+  <footer>
+    Times are UTC. Multiplayer numbers are the highest seen in each period, from the public server list. Countries come from
+    <a href="https://db-ip.com">IP Geolocation by DB-IP</a> at the moment of each visit; the address is not kept.
+    Countries with fewer than <span id="small">5</span> counts in the chosen range are grouped as "Other countries".
+  </footer>
+</div>
+<div class="tip" id="tip"></div>
+<script>
+(() => {
+  const API = (location.hostname.endsWith('atollrising.eu') ? 'https://atollrising.eu' : '') + '/api/?a=stats&p='; // the test site and servers' pages read the live numbers
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+  const fmt = (n) => n.toLocaleString('en');
+  const regionName = (() => { try { const d = new Intl.DisplayNames(['en'], { type: 'region' }); return (cc) => (cc === 'other' ? 'Other countries' : d.of(cc) || cc); } catch { return (cc) => (cc === 'other' ? 'Other countries' : cc); } })();
+  const LABEL = {
+    win: 'Won', loss: 'Lost', surrender: 'Gave up', 'laststand-loss': 'Lost the last stand', easy: 'Easy', normal: 'Normal', hard: 'Hard',
+    agi: 'AGI', man: 'MAN', lt10: 'under 10 min', '10-30': '10–30 min', '30-60': '30–60 min', gt60: 'over 60 min',
+    game: 'Game', about: 'About', videos: 'Videos', download: 'Server download', stats: 'Statistics', windows: 'Windows', linux: 'Linux',
+  };
+  const lab = (s) => LABEL[s] ?? s;
+  let data = null;
+
+  // ---- helpers over the series: one number per period
+  const sumSeries = (m) => { const s = data.series[m]; if (!s) return data.periods.map(() => 0); return data.periods.map((_, i) => Object.values(s).reduce((a, v) => a + v[i], 0)); };
+  const gauge = (m) => (data.series[m]?.[''] ?? data.periods.map(() => 0));
+  const total = (arr) => arr.reduce((a, b) => a + b, 0);
+  /** totals by one part of the value (e.g. part 0 of "win:hard:30-60" = result) */
+  const byPart = (m, part) => { const out = {}; for (const [v, arr] of Object.entries(data.series[m] ?? {})) { const k = v.split(':')[part]; out[k] = (out[k] ?? 0) + total(arr); } return out; };
+  const byValue = (m) => Object.fromEntries(Object.entries(data.series[m] ?? {}).map(([v, arr]) => [v, total(arr)]));
+
+  // ---- bar chart (one series): thin bars, 2px gaps, rounded tops, hover tooltip, recessive grid
+  function chart(title, values, unit, peak) {
+    const W = 600, H = 150, L = 34, B = 18, n = values.length, max = Math.max(1, ...values);
+    const step = (W - L) / n, bw = Math.max(2, step - 2);
+    const nice = (() => { const p = 10 ** Math.floor(Math.log10(max)); const t = [1, 2, 5, 10].map((k) => k * p).find((k) => k >= max) ?? max; return t; })();
+    const y = (v) => (H - B) - (v / nice) * (H - B - 6);
+    let s = `<svg class="chart" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="${esc(title)}"><g class="grid">`;
+    for (const f of (nice >= 2 ? [0, 0.5, 1] : [0, 1])) s += `<line x1="${L}" x2="${W}" y1="${y(nice * f)}" y2="${y(nice * f)}"/><text x="${L - 6}" y="${y(nice * f) + 4}" text-anchor="end">${fmt(Math.round(nice * f))}</text>`;
+    s += '</g>';
+    values.forEach((v, i) => {
+      const x = L + i * step + 1, h = Math.max(0, (H - B) - y(v)), r = Math.min(4, bw / 2, h);
+      const tip = `${data.periods[i]}: ${fmt(v)} ${unit}`;
+      s += `<g class="col" data-tip="${esc(tip)}"><rect class="hit" x="${L + i * step}" y="0" width="${step}" height="${H - B}"/>`;
+      if (h > 0) s += `<path class="barp" fill="var(--accent)" d="M${x},${H - B}V${H - B - h + r}Q${x},${H - B - h} ${x + r},${H - B - h}H${x + bw - r}Q${x + bw},${H - B - h} ${x + bw},${H - B - h + r}V${H - B}Z"/>`;
+      s += '</g>';
+    });
+    const ticks = [0, Math.floor(n / 2), n - 1];
+    for (const i of ticks) s += `<text x="${L + i * step + step / 2}" y="${H - 3}" text-anchor="middle">${esc(data.periods[i].slice(data.p === 'hour' ? 11 : data.p === 'day' ? 5 : 0))}</text>`;
+    s += '</svg>';
+    const head = peak ? `highest <b>${fmt(Math.max(0, ...values))}</b>` : `total <b>${fmt(total(values))}</b>`;
+    return `<div class="card"><h3>${esc(title.toUpperCase())} · ${head}</h3>${s}</div>`;
+  }
+  function table(title, rows, head = 'COUNT') {
+    const list = Object.entries(rows).filter(([, n]) => n > 0).sort((a, b) => b[1] - a[1]);
+    if (!list.length) return `<div class="card"><h3>${esc(title.toUpperCase())}</h3><div class="empty">Nothing yet in this range.</div></div>`;
+    const max = list[0][1];
+    return `<div class="card"><h3>${esc(title.toUpperCase())}</h3><table><tr><th></th><th style="text-align:right">${head}</th><th></th></tr>` +
+      list.map(([k, n]) => `<tr><td>${esc(k)}</td><td class="n">${fmt(n)}</td><td style="width:40%"><span class="barin" style="width:${Math.max(2, (n / max) * 100)}%"></span></td></tr>`).join('') + '</table></div>';
+  }
+  const named = (rows, f = lab) => Object.fromEntries(Object.entries(rows).map(([k, n]) => [f(k), n]));
+
+  function render() {
+    const range = { hour: 'last 48 hours', day: 'last 60 days', month: 'last 24 months', year: 'last 10 years' }[data.p];
+    $('note').textContent = `${range} · UTC`;
+    $('small').textContent = data.small;
+    const games = sumSeries('sp_start'), views = sumSeries('pv');
+    $('tiles').innerHTML = [
+      ['SINGLE PLAYER GAMES', fmt(total(games))], ['GAMES FINISHED', fmt(total(sumSeries('sp_end')))],
+      ['MOST PLAYERS ONLINE AT ONCE', fmt(Math.max(0, ...gauge('players_online')))], ['PAGE VIEWS', fmt(total(views))],
+    ].map(([k, v]) => `<div class="tile"><div class="k">${k}</div><div class="v">${v}</div></div>`).join('');
+
+    const results = byPart('sp_end', 0);
+    $('sp').innerHTML = chart('Games started', games, 'games') + chart('Games finished', sumSeries('sp_end'), 'games') +
+      table('How games ended', named(results)) + table('Opponent level (started)', named(byPart('sp_start', 0))) +
+      table('Faction played (started)', named(byPart('sp_start', 1))) + table('Sides in the game (started)', named(byPart('sp_start', 2), (k) => `${k} sides`)) +
+      table('Game length (finished)', named(byPart('sp_end', 2)));
+
+    const latest = (m) => { const s = data.series[m] ?? {}; const out = {}; for (const [v, arr] of Object.entries(s)) { const i = arr.map((x, j) => (x ? j : -1)).filter((j) => j >= 0).pop(); if (i !== undefined && i >= 0) out[v] = arr[i]; } return out; };
+    $('mp').innerHTML = chart('Players online', gauge('players_online'), 'players at most', true) + chart('Games running', gauge('games_running'), 'games at most', true) +
+      chart('Servers online', gauge('servers_online'), 'servers at most', true) + chart('Servers registered', gauge('servers_registered'), 'servers', true) +
+      table('Server versions online (latest)', latest('version'), 'SERVERS');
+
+    $('web').innerHTML = chart('Page views', views, 'views') + table('Views per page', named(byValue('pv'))) +
+      table('Visitors came from', byValue('src')) + table('Trailer plays', byValue('video')) + table('Server downloads', named(byValue('dl')));
+
+    const geo = (m) => named(data.countries[m] ?? {}, regionName);
+    $('geo').innerHTML = table('Page views by country', geo('pv')) + table('Single player games by country', geo('sp_start'));
+  }
+
+  async function load(p) {
+    document.querySelectorAll('#tabs button').forEach((b) => b.classList.toggle('on', b.dataset.p === p));
+    try {
+      const r = await fetch(API + p, { cache: 'no-store' });
+      data = await r.json();
+      if (!r.ok) throw new Error(data.error || r.status);
+      render();
+    } catch (e) { $('tiles').innerHTML = `<div class="empty">The statistics could not be loaded (${esc(e.message)}).</div>`; }
+  }
+  $('tabs').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) load(b.dataset.p); });
+
+  // hover tooltip for the bars
+  const tip = $('tip');
+  document.addEventListener('mousemove', (e) => {
+    const g = e.target.closest && e.target.closest('g.col');
+    if (!g) { tip.style.display = 'none'; return; }
+    tip.textContent = g.dataset.tip; tip.style.display = 'block';
+    tip.style.left = Math.min(innerWidth - tip.offsetWidth - 8, e.clientX + 12) + 'px'; tip.style.top = (e.clientY - 34) + 'px';
+  });
+
+  load('day');
+  // this page's own anonymous view (same rules as the game: src/stats.ts)
+  try {
+    const live = location.hostname === 'atollrising.eu' && !navigator.globalPrivacyControl && navigator.doNotTrack !== '1';
+    if (live) navigator.sendBeacon('/api/?a=ev', new Blob([JSON.stringify({ e: 'pv', d: 'stats' })], { type: 'text/plain' }));
+  } catch {}
+})();
+</script>
+</body>
+</html>
