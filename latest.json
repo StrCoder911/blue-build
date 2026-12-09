@@ -1,4 +1,4 @@
 {
- "notice": "{\"product\":\"atollrising-server\",\"version\":\"0.5.44\",\"files\":{\"windows\":{\"file\":\"AtollRisingServer-0.5.44-windows.zip\",\"sha256\":\"d8664e22ef7c7bcc7a5d34da3393d336405e73dae26189f09e45f3069ca5445e\",\"size\":57253651},\"linux\":{\"file\":\"AtollRisingServer-0.5.44-linux.zip\",\"sha256\":\"05cac7bc88c6fae8a799d391e879130a590871f6310e01c3491bd00688ac39a6\",\"size\":54160047}}}",
- "sig": "M7soD2w/m6UZj1TqMxK4hCETLpAzIGbNd90bvm/jG+WDAGszD2OA4e6c5OAhO8hcWdb9SQ63glR4SzOAZGPpAA=="
+ "notice": "{\"product\":\"atollrising-server\",\"version\":\"0.5.45\",\"files\":{\"windows\":{\"file\":\"AtollRisingServer-0.5.45-windows.zip\",\"sha256\":\"f5df1a121dab96a2fd023187a4fbda53e92740aaa2a5d6045fbf7dff911763ee\",\"size\":57254818},\"linux\":{\"file\":\"AtollRisingServer-0.5.45-linux.zip\",\"sha256\":\"622418da2add6ec0c129b2875fb1a6e7d12ce1f818d593fa16e667dea33ef77d\",\"size\":54161218}}}",
+ "sig": "+NE6NquLV6ToUg14w0unjJs0Ki2JXSB/n6VmrPHqeR5mJZLgroD9d1AWFEujvMGbfIIuj8Wn8q/7U07J8n+wCg=="
 }
